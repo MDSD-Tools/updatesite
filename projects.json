@@ -1,0 +1,90 @@
+{
+  "build-licensefeature": {
+    "title": "Build License Feature",
+    "repository": "https://github.com/MDSD-Tools/Build-LicenseFeature",
+    "description": "A collection of license features to be used in eclipse features of MDSD.tools"
+  },
+  "build-updatesite": {
+    "title": "Build Update Site",
+    "repository": "https://github.com/MDSD-Tools/Build-UpdateSite"
+  },
+  "characteristics-modeling": {
+    "title": "Metamodel Modeling Characteristics",
+    "repository": "https://github.com/MDSD-Tools/Metamodel-Modeling-Characteristics"
+  },
+  "characteristicsmodeling": {
+    "title": "Metamodel Modeling Characteristics",
+    "repository": "https://github.com/MDSD-Tools/Metamodel-Modeling-Characteristics",
+    "description": "(legacy folder name)"
+  },
+  "dev-eclipsebasedprojecttemplate": {
+    "title": "Dev Eclipse Based Project Template",
+    "repository": "https://github.com/MDSD-Tools/Dev-EclipseBasedProjectTemplate",
+    "description": "Template repository for projects providing Eclipse-based functionality"
+  },
+  "eclipseaddon-cdodebugutils": {
+    "title": "Eclipse Addon CDO Debug Utils",
+    "repository": "https://github.com/MDSD-Tools/EclipseAddon-CDODebugUtils"
+  },
+  "ecore-workflow": {
+    "title": "Ecore Workflow",
+    "repository": "https://github.com/MDSD-Tools/Ecore-Workflow"
+  },
+  "extended-java-model-parser-and-printer": {
+    "title": "The Extended Java Model Parser and Printer",
+    "repository": "https://github.com/MDSD-Tools/TheExtendedJavaModelParserAndPrinter"
+  },
+  "jamopp": {
+    "title": "JaMoPP",
+    "repository": "https://github.com/MDSD-Tools/JaMoPP",
+    "description": "Fork off https://github.com/DevBoost/JaMoPP"
+  },
+  "library-emfeditutils": {
+    "title": "Library EMF Edit Utils",
+    "repository": "https://github.com/MDSD-Tools/Library-EMFEditUtils",
+    "description": "Library to ease implementing the EMF edit plugins for metamodels."
+  },
+  "library-junit5utils": {
+    "title": "Library JUnit 5 Utils",
+    "repository": "https://github.com/MDSD-Tools/Library-JUnit5Utils"
+  },
+  "library-modelcompositionrefinement": {
+    "title": "Library Model Composition Refinement",
+    "repository": "https://github.com/MDSD-Tools/Library-ModelCompositionRefinement",
+    "description": "Model-driven Composition & Refinement (Framework)"
+  },
+  "library-standaloneinitialization": {
+    "title": "Library Standalone Initialization",
+    "repository": "https://github.com/MDSD-Tools/Library-StandaloneInitialization",
+    "description": "Standalone initializer to use EMF without a running equinox platform."
+  },
+  "metamodel-modeling-characteristics": {
+    "title": "Metamodel Modeling Characteristics",
+    "repository": "https://github.com/MDSD-Tools/Metamodel-Modeling-Characteristics"
+  },
+  "metamodel-modeling-foundations": {
+    "title": "Metamodel Modeling Foundations",
+    "repository": "https://github.com/MDSD-Tools/Metamodel-Modeling-Foundations"
+  },
+  "metamodel-modeling-probabilitydistributions": {
+    "title": "Metamodel Modeling Probability Distributions",
+    "repository": "https://github.com/MDSD-Tools/Metamodel-Modeling-ProbabilityDistributions"
+  },
+  "reverseengineering-docker-metamodel": {
+    "title": "Reverse Engineering Docker Metamodel",
+    "repository": "https://github.com/MDSD-Tools/ReverseEngineering-Docker-MetaModel"
+  },
+  "serviceorientedmde": {
+    "title": "Service Oriented MDE",
+    "repository": "https://github.com/MDSD-Tools/ServiceOrientedMDE",
+    "description": "The SOMDE framework facilitates the creation of EMF modeling environments by providing service dispatching and dependency injection support for modeling objects."
+  },
+  "thirdparty-gmf-tooling": {
+    "title": "Third Party GMF Tooling",
+    "description": "Mirror of the GMF Tooling update site"
+  },
+  "thirdparty-library": {
+    "title": "Third Party Library",
+    "repository": "https://github.com/MDSD-Tools/ThirdParty-Library"
+  }
+}

@@ -1,0 +1,65 @@
+name: Publish site
+
+# Builds the GitHub Pages site from the p2 repositories in the `content` branch:
+# adds releases/latest composites, HTML pages and verifies paths.lock.
+# Pushes to `content` start this workflow via content-branch/.github/workflows/trigger-publish.yml.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout tooling (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: tools
+
+      - name: Checkout update site content
+        uses: actions/checkout@v4
+        with:
+          ref: content
+          path: site
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate site
+        run: |
+          rm -rf site/.git site/.github
+          python tools/scripts/generate_site.py \
+            --site site \
+            --assets tools/site-assets \
+            --projects tools/projects.json \
+            --paths-lock tools/paths.lock \
+            --site-url "${{ vars.SITE_URL || 'https://updatesite.mdsd.tools' }}" \
+            --cname "${{ vars.SITE_CNAME }}"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

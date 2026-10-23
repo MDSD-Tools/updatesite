@@ -1,0 +1,149 @@
+name: Build and deploy to the MDSD.tools update site
+
+# Reusable workflow for Tycho-based MDSD-Tools projects.
+#
+#   push to the default branch       -> build, deploy to <project-name>/nightly/
+#   release published (tag vX.Y.Z)    -> build with javadoc, deploy to <project-name>/releases/X.Y.Z/
+#   everything else (PRs, branches)   -> build only
+#
+# The p2 repository is committed to the `content` branch of MDSD-Tools/updatesite, which then
+# publishes the site (releases/latest/ is generated there and always points to the newest release).
+on:
+  workflow_call:
+    inputs:
+      project-name:
+        description: 'Folder of the project on the update site, e.g. ecore-workflow. Must not change, consumers depend on it.'
+        type: string
+        required: true
+      updatesite-path:
+        description: 'Path of the built p2 repository, e.g. releng/tools.mdsd.ecoreworkflow.updatesite/target/repository'
+        type: string
+        required: true
+      java-version:
+        type: string
+        default: '21'
+      maven-version:
+        type: string
+        default: '3.9.16'
+      maven-args:
+        description: 'Additional arguments for every Maven build'
+        type: string
+        default: ''
+      release-maven-args:
+        description: 'Additional arguments for release builds'
+        type: string
+        default: '-DgenerateJavaDocForUpdatesite'
+      use-display-output:
+        description: 'Run the build with a virtual display (UI tests)'
+        type: boolean
+        default: false
+      runner-label:
+        type: string
+        default: 'ubuntu-latest'
+    secrets:
+      UPDATE_SITE_DEPLOY_KEY:
+        description: 'SSH deploy key with write access to MDSD-Tools/updatesite'
+        required: false
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner-label }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Determine deployment target
+        id: target
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TAG: ${{ github.event.release.tag_name }}
+          PROJECT: ${{ inputs.project-name }}
+        run: |
+          if [[ ! "$PROJECT" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid project-name '$PROJECT'"; exit 1
+          fi
+          target=""
+          if [[ "$EVENT" == "release" ]]; then
+            version="${TAG#v}"
+            if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+)*([.-][A-Za-z0-9]+)*$ ]]; then
+              echo "::error::Release tag '$TAG' is not a version (expected vX.Y.Z)"; exit 1
+            fi
+            target="$PROJECT/releases/$version"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT" == "push" && "$REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+            target="$PROJECT/nightly"
+          fi
+          echo "path=$target" >> "$GITHUB_OUTPUT"
+          echo "Deployment target: ${target:-<none, build only>}"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java-version }}
+
+      - name: Set up Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: ${{ inputs.maven-version }}
+
+      - name: Build and verify
+        shell: bash
+        run: |
+          args="-B -U clean verify ${{ inputs.maven-args }}"
+          if [[ "${{ steps.target.outputs.release }}" == "true" ]]; then
+            args="$args ${{ inputs.release-maven-args }}"
+          fi
+          if [[ "${{ inputs.use-display-output }}" == "true" ]]; then
+            xvfb-run -a mvn $args
+          else
+            mvn $args
+          fi
+
+      - name: Deploy to update site
+        if: ${{ steps.target.outputs.path != '' }}
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.UPDATE_SITE_DEPLOY_KEY }}
+          TARGET: ${{ steps.target.outputs.path }}
+          SOURCE: ${{ inputs.updatesite-path }}
+        run: |
+          if [[ -z "$DEPLOY_KEY" ]]; then
+            echo "::error::Secret UPDATE_SITE_DEPLOY_KEY is not available (use 'secrets: inherit')"; exit 1
+          fi
+          if [[ ! -f "$SOURCE/content.jar" && ! -f "$SOURCE/content.xml.xz" && ! -f "$SOURCE/content.xml" ]]; then
+            echo "::error::'$SOURCE' does not contain a p2 repository"; exit 1
+          fi
+          eval "$(ssh-agent -s)" > /dev/null
+          ssh-add - <<< "$DEPLOY_KEY" 2> /dev/null
+          mkdir -p ~/.ssh && ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2> /dev/null
+
+          # Several projects may deploy at the same time. On a rejected push the branch is cloned
+          # again and the change re-applied, which also works after the content history was squashed.
+          for attempt in 1 2 3 4 5; do
+            work="$RUNNER_TEMP/site-$attempt"
+            git clone -q --depth 1 --branch content git@github.com:MDSD-Tools/updatesite.git "$work"
+            cd "$work"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            rm -rf "$TARGET"
+            mkdir -p "$TARGET"
+            cp -r "$GITHUB_WORKSPACE/$SOURCE/." "$TARGET/"
+            git add -A "$TARGET"
+            if git diff --cached --quiet; then
+              echo "Nothing changed in $TARGET"; exit 0
+            fi
+            git commit -q -m "deploy: ${{ github.repository }}@${{ github.sha }} to $TARGET"
+            if git push -q origin HEAD:content; then
+              echo "Deployed to $TARGET"; exit 0
+            fi
+            echo "Push rejected (attempt $attempt), retrying ..."
+            cd "$GITHUB_WORKSPACE"
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push to the update site"; exit 1

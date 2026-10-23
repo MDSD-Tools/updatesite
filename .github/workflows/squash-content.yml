@@ -1,0 +1,33 @@
+name: Squash content history
+
+# Every nightly deploy adds a commit with binaries to the `content` branch. To keep the
+# repository small, the branch is periodically replaced by a single commit with its current state.
+on:
+  schedule:
+    - cron: '0 3 1 * *' # 03:00 UTC on the first day of every month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: content-write
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout content
+        uses: actions/checkout@v4
+        with:
+          ref: content
+
+      - name: Replace history with a single commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan squashed
+          git add -A
+          git commit -q -m "Update site content as of $(date -u +%F)"
+          git push --force origin squashed:content
