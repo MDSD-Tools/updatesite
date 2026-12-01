@@ -1,0 +1,20 @@
+name: Trigger publish
+
+# This file lives in the `content` branch (template on `main`: content-branch/.github/workflows/).
+# A push to `content` cannot run publish.yml directly, because push workflows are taken from the
+# pushed branch. It therefore starts publish.yml on `main` via workflow_dispatch.
+on:
+  push:
+    branches: [content]
+
+permissions:
+  actions: write
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start publish workflow on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --repo "${{ github.repository }}" --ref main

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+    <category-def name="all" label="Maven Dependencies"/>
+    <iu>
+        <category name="all"/>
+        <query>
+            <expression type="match">providedCapabilities.all(p | p.namespace == 'org.eclipse.equinox.p2.iu')</expression>
+        </query>
+    </iu>
+</site>

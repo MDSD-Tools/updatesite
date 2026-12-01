@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?compositeumetadataRepository version='1.0.0'?>
+<repository name='&quot;releases Updatesite&quot;' type='org.eclipse.equinox.internal.p2.metadata.repository.CompositeumetadataRepository' version='1.0.0'>
+    <properties size='1'>
+        <property name='p2.timestamp' value='1612544401'/>
+    </properties>
+    <children size='7'>
+        <child location='0.1.0'/>
+        <child location='0.1.2'/>
+        <child location='0.2.0'/>
+        <child location='0.3.0'/>
+        <child location='0.4.0'/>
+        <child location='0.4.1'/>
+        <child location='0.4.2'/>
+    </children>
+</repository>
